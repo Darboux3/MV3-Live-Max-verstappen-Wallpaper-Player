@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MV3 Live 2.1.0 · 动态墙纸</title>
+<style>
+:root{color-scheme:dark;--text:#f5f8ff;--sub:#a7b5cf;--bg:#090c13;--line:#ffffff1f;--ice:#a5c1ff;--signal:#ff4a5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+button,a{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button{border:0;background:none;padding:0}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #abbeff;outline-offset:4px}
+main{width:min(1360px,92vw);margin:auto;padding-bottom:36px}
+header,.bar,.identity,.panelHead,.mode,.media,.foot,.actions,.caption,.num,.row,.stamp,.metarow{display:flex;align-items:center}
+header,.bar,.panelHead,.media,.foot,.caption,.metarow{justify-content:space-between}
+header{height:92px;border-bottom:1px solid var(--line)}
+.identity{gap:14px}.icon{width:52px;height:52px;border-radius:10px;display:block;margin-left:-4px}
+.word{font-size:25px;line-height:1;font-weight:890;letter-spacing:-1.1px;font-style:italic}
+.word em{color:var(--ice);font-weight:550}
+.version{display:inline-block;margin-left:9px;font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:0;color:var(--sub);vertical-align:4px}
+.micro,.stamp,.num,.timer{font:500 12px/1.35 ui-monospace,Menlo,monospace;letter-spacing:.055em;color:var(--sub)}
+.stamp{gap:10px;font-size:11px;letter-spacing:.1em;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:14px;border-radius:28px;padding:10px 19px;color:#0a1430;background:#edf2ff;font-weight:630;font-size:14px;white-space:nowrap}
+.btn:hover{background:white}.btn svg{width:17px;height:17px}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;width:20px;height:20px}
+.workspace{display:grid;grid-template-columns:minmax(0,2.9fr) minmax(286px,1fr);align-items:start;gap:clamp(26px,3.6vw,62px);margin:32px 0 28px}
+.left{min-width:0}
+.screen{border-radius:15px;background:#000;isolation:isolate;position:relative;aspect-ratio:20 / 13;overflow:hidden;box-shadow:0 0 0 1px #ffffff26}
+.screen:fullscreen{width:100vw;height:100vh;border-radius:0}
+.screen:fullscreen video,.screen:fullscreen #still{object-fit:contain}
+.screen video,.screen #still{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#still{z-index:1;pointer-events:none;opacity:0}
+.screen .open{display:none;position:absolute;right:22px;top:24px;background:#0a101bd6;border-radius:30px;padding:12px 19px;color:white;z-index:3}
+.screen.error .open{display:block}
+.media{gap:13px;padding:15px 0 6px}
+.actions{gap:4px}
+.square{display:grid;place-items:center;color:#e2eafb;width:34px;height:34px;border-radius:50%}
+.square:hover{background:#ffffff16}
+.solid{fill:currentColor;stroke:none}
+#play{width:36px;height:36px;background:#ffffff12}
+#time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#seek{-webkit-appearance:none;appearance:none;flex:1;min-width:24px;margin:0;height:20px;background:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:linear-gradient(to right,var(--ice) 0 var(--progress,0%),#ffffff24 var(--progress,0%) 100%)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4px;background:#fff;border-radius:50%}
+#rate{font-size:13px;line-height:1;font-variant-numeric:tabular-nums;min-width:39px;color:var(--text)}
+.caption{gap:18px;margin-top:8px;align-items:baseline}
+#story{color:#b7c3d6;font-size:14px;margin:0;line-height:1.65}
+#movie{text-decoration:underline;text-underline-offset:4px;color:var(--ice);text-decoration-color:#a5c1ff77;white-space:nowrap;font-size:13px}
+.panelHead{margin:2px 0 21px}
+.num{font-size:12px;gap:10px}
+.num::before{content:"";width:20px;height:3px;background:var(--signal);transform:skew(-22deg)}
+h1{font-size:clamp(25px,2.1vw,32px);line-height:1.18;letter-spacing:-.025em;font-weight:690;margin:0}
+.mode{width:100%;justify-content:space-between;border-radius:12px;background:#151d30;padding:12px 15px;gap:12px;margin-bottom:12px;text-align:left}
+.mode:hover{background:#202b44}
+#mode-name{display:block;font-size:15px;letter-spacing:.02em;font-weight:580}
+#mode-note{display:block;color:#b8c3d8;font-size:12px}
+.switch{display:inline-block;border-radius:16px;width:39px;height:23px;background:#394453;position:relative;flex:0 0 auto}
+.switch::after{content:"";position:absolute;width:17px;height:17px;background:white;border-radius:50%;top:3px;left:3px;box-shadow:0 1px 3px #0005;transition:transform .16s}
+.mode[aria-checked=true] .switch{background:#3776ff}
+.mode[aria-checked=true] .switch::after{transform:translateX(16px)}
+#cards{display:grid;gap:7px}
+.row{position:relative;gap:13px;width:100%;padding:8px;border-radius:12px;border:1px solid transparent;text-align:left;min-width:0}
+.row:hover{background:#ffffff09}
+.row[aria-pressed=true]{background:#17223a;border-color:#49648f}
+.row img{width:clamp(88px,7vw,106px);aspect-ratio:20/13;border-radius:7px;object-fit:cover}
+.row .active{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#9ec6ff;display:none}
+.row[aria-pressed=true] .active{display:block}
+.row .title{display:block;line-height:1.4;font-size:15px;font-weight:570}
+.row .subtitle{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+.hint{font-size:13px;color:var(--sub);margin:18px 0 0;line-height:1.75}
+section.manual{padding:27px 0 24px;border-top:1px solid var(--line)}
+h2{margin:0 0 12px;font-size:23px;letter-spacing:-.02em;line-height:1.4}
+.how{display:grid;grid-template-columns:1fr 1fr 1fr;gap:35px}
+.how p{margin:0;color:#b8c3d6;font-size:14px}
+.how b{color:var(--text);display:block;margin-bottom:5px;font-size:15px;font-weight:620}
+.how b span{color:#96b3ec;margin-right:9px;font:600 12px ui-monospace,Menlo,monospace}
+details{border-top:1px solid var(--line);padding:17px 0}
+summary{cursor:pointer;font-weight:560;color:#dde6f8}
+details p{color:#b8c3d6;font-size:14px;margin-bottom:10px;max-width:970px}
+details a,.foot a{color:var(--ice);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a5c1ff61}
+.foot{border-top:1px solid var(--line);padding-top:20px;color:var(--sub);flex-wrap:wrap;gap:10px;font-size:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+.pair img{width:100%;border-radius:10px}
+pre{white-space:pre-wrap;font:12px/1.7 ui-monospace,Menlo,monospace;max-height:380px;background:#121926;color:#c9d5ed;padding:16px;overflow:auto;border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:1190px){main{width:94vw}.workspace{gap:24px}.row{padding:6px;gap:10px}.row img{width:86px}.panelHead{margin-bottom:17px}.hint{margin-top:10px}.row .active{right:11px}.workspace{grid-template-columns:minmax(0,1fr) 276px}.caption{flex-wrap:wrap;gap:7px}}
+@media(max-width:910px){main{width:min(92vw,778px)}.workspace{grid-template-columns:1fr;gap:30px;margin-top:26px}.panelHead{margin-bottom:15px}.mode{margin-bottom:15px}.how{grid-template-columns:1fr;gap:16px}#cards{grid-template-columns:1fr 1fr}.row .active{right:9px}header{height:79px}.hint{margin-top:14px}.caption{justify-content:space-between}.icon{width:47px;height:47px}}
+@media(max-width:625px){body{font-size:14px}.stamp{font-size:9px;letter-spacing:.03em}.identity{gap:8px}.word{font-size:21px}.version{display:none}.icon{width:39px;height:39px}.btn{padding:9px 12px;font-size:12px;gap:6px}.btn svg{width:14px;height:14px}.media{gap:7px;padding-top:12px}.actions{gap:1px}.square{width:27px;height:30px}.square svg{width:17px;height:17px}#play{width:28px;height:28px}#time{font-size:10px}#rate{min-width:28px;font-size:12px}.row img{width:91px}#cards{grid-template-columns:1fr}.row{gap:16px}.row .active{right:14px}.pair{grid-template-columns:1fr;gap:15px}.workspace{margin-top:18px;gap:24px}.screen{border-radius:10px}.caption{margin-top:3px}.hint{font-size:13px}}
+@media(prefers-reduced-motion: reduce){*{transition:none!important}}
+nav{display:flex;gap:10px}nav a+a{background:#1c2a43;color:#edf2ff;box-shadow:inset 0 0 0 1px #395077}nav a+a:hover{background:#273958} @media(max-width:560px){header{flex-direction:column;align-items:stretch;height:auto;gap:16px;padding:16px 0}.identity{justify-content:center}nav .btn{flex:1;justify-content:center}}</style>
+</head>
+<body>
+<svg style="width:0;height:0;position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="forward" viewBox="0 0 24 24"><path d="M6 5.5v13L16 12z" fill="currentColor"/><path d="M18.5 5v14"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path class="solid" d="M6 4.5h4V20H6zm8 0h4V20h-4z"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path class="solid" d="M6 4v16l14-8z"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="chosen" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-width="2.4"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="identity"><img class="icon" src="assets/MV3.png" alt=""><div><div class="word">MV3 <em>LIVE</em><span class="version">2.1.0</span></div><div class="stamp">MAX VERSTAPPEN &nbsp; / &nbsp; 2026</div></div></div>
+<nav aria-label="下载播放器"><a class="btn" href="https://github.com/Darboux3/MV3-Live-Max-verstappen-Wallpaper-Player/releases/latest/download/MV3-Live-macOS.zip" download>macOS<svg><use href="#download"/></svg></a><a class="btn" href="https://github.com/Darboux3/MV3-Live-Max-verstappen-Wallpaper-Player/releases/latest/download/MV3-Live-Windows-x64.zip" download>Windows x64<svg><use href="#download"/></svg></a></nav>
+</header>
+<div class="workspace">
+<section class="left" aria-label="本地动态墙纸预览">
+<div class="screen" id="screen">
+<video id="film" playsinline autoplay muted preload="auto" aria-label="动态墙纸预览" tabindex="0"></video>
+<img src="assets/Covers/day.jpg" id="still" alt="">
+<a class="open" id="rescue" href="assets/Wallpapers/day.mp4">打开原片 ↗</a>
+</div>
+<div class="media">
+<div class="actions">
+<button id="prev" class="square" aria-label="上一张"><svg style="transform:scaleX(-1)"><use href="#forward"/></svg></button>
+<button id="play" class="square" aria-label="暂停预览"><svg><use href="#pause"/></svg></button>
+<button id="next" class="square" aria-label="下一张"><svg><use href="#forward"/></svg></button>
+</div>
+<span class="timer" id="time">00:00 / 00:24</span>
+<input id="seek" type="range" min="0" max="24" step="0.01" value="0" aria-label="预览进度">
+<button id="rate" aria-label="切换半速播放">1×</button>
+<button id="fullview" class="square" aria-label="全屏预览"><svg><use href="#full"/></svg></button>
+</div>
+<div class="caption"><p id="story"></p><a id="movie" href="#" target="_blank" rel="noopener">原尺寸 MP4 ↗</a></div>
+</section>
+<aside>
+<div class="panelHead"><h1>动态墙纸预览</h1><span id="count" class="num">01 / 05</span></div>
+<button id="toggle" class="mode" role="switch" aria-checked="true"><span><span id="mode-name">自动轮播</span><span id="mode-note">每段播放结束时切换</span></span><span class="switch"></span></button>
+<div id="cards" aria-label="点选后固定循环该墙纸"></div>
+<p class="hint">点选缩略图可固定循环。这里的操作只影响预览，桌面播放请用菜单栏或托盘图标。</p>
+</aside>
+</div>
+<section class="manual">
+<h2>在桌面上播放</h2>
+<div class="how">
+<p><b><span>01</span>打开播放器</b>先完整解压。Mac 上打开 MV3 Live.app，点击菜单栏方格旗。Windows 上运行 MV3 Live.exe，点击通知区域的 3 号图标。</p>
+<p><b><span>02</span>自动轮播</b>勾选“自动轮播”。默认每段 24 秒，半速为 48 秒。“轮播设置”可改为定时切换，也能选择参与轮播的墙纸。</p>
+<p><b><span>03</span>固定单张</b>点选缩略图后，当前这张会持续循环。需要静止画面时再点“暂停播放”。重新打开应用会记住模式及所选墙纸。</p>
+</div>
+</section>
+<details>
+<summary>画质、耗电和退出方式</summary>
+<p>播放器在桌面图标下播放无声的 H.264 视频，分辨率 2560 × 1664，每秒 30 帧。默认在低电量或节能模式下暂停。暂停、隐藏或关闭屏幕期间，轮播计时也会暂停。</p>
+<p>使用“退出并恢复原桌面”关闭播放器。应用不会修改系统墙纸或添加登录项。macOS 14 及以上版本支持 Apple 芯片和 Intel，应用使用本地签名，未通过 Apple 公证。Windows 版面向 Windows 10 / 11 x64，依赖 .NET Framework 4.8 和系统媒体组件，未做商业代码签名。</p>
+<p>定时轮播可选 1、5、15、30 分钟或 1 小时。定时模式按实际播放时间计时，半速只改变画面运动速度。若要回到每段结束后换图，可在“轮播设置”中选择“每段播完切换”。</p>
+</details>
+
+<details>
+<summary>项目与源码</summary><p>前两张壁纸使用分区光照。铃鹿的摩天轮、吊舱、飞鸟与花瓣由程序绘制。展厅版保留原图白胎。五段动画使用 Metal 渲染，以 H.264 编码。</p><p><a href="https://github.com/Darboux3/MV3-Live-Max-verstappen-Wallpaper-Player">在 GitHub 查看 MV3 Live 源码与构建说明</a></p></details>
+<div class="foot"><span>MV3 Live 2.1.0　·　非官方个人墙纸作品</span><span class="micro">2560 × 1664 &nbsp; / &nbsp; 30 FPS &nbsp; / &nbsp; H.264</span></div>
+</main>
+
+<script>
+const data=[
+  {
+    "id": "day",
+    "name": "银蓝晨光",
+    "sub": "薄雾与晨光",
+    "story": "晨光掠过发梢，3 号边缘的高光穿过银蓝薄雾。",
+    "poster": "assets/Covers/day.jpg"
+  },
+  {
+    "id": "night",
+    "name": "午夜蓝调",
+    "sub": "蓝雾与红光",
+    "story": "深蓝雾气沿肩线漂移，发梢的红色轮廓光落在车身与地面上。",
+    "poster": "assets/Covers/night.jpg"
+  },
+  {
+    "id": "suzuka",
+    "name": "铃鹿春日",
+    "sub": "摩天轮与花瓣",
+    "story": "远处的吊舱随摩天轮缓慢升降，飞鸟掠过红日，花瓣随风飘落。",
+    "poster": "assets/Covers/suzuka.jpg"
+  },
+  {
+    "id": "studio",
+    "name": "展厅掠影",
+    "sub": "车漆反光与灯带",
+    "story": "顶灯从白胎与车漆上掠过，地面图案随灯光明暗变化。",
+    "poster": "assets/Covers/studio.jpg"
+  },
+  {
+    "id": "rb22",
+    "name": "红胎风洞",
+    "sub": "风洞光轨",
+    "story": "气流线从鼻翼上方延伸到尾翼，车底的倒影随灯光变化。",
+    "poster": "assets/Covers/rb22.jpg"
+  }
+];
+const $=id=>document.getElementById(id),vid=$('film'), togg=$('toggle'),cards=$('cards'), cover=$('still'), outer=$('screen')
+let current=0,cycle=true,rate=1,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,seq=0
+function showPosition(){
+ const elapsed=Number.isFinite(vid.currentTime)?vid.currentTime:0
+ $('time').textContent='00:'+String(Math.min(24,Math.floor(elapsed))).padStart(2,'0')+' / 00:24';
+ $('seek').value=elapsed;
+ $('seek').style.setProperty('--progress',(elapsed/24*100)+'%')
+}
+function update(){
+ togg.setAttribute('aria-checked',String(cycle))
+ $('mode-name').textContent=cycle?'自动轮播':'固定单张'
+ $('mode-note').textContent=cycle?'每段播放结束时切换':'持续循环「'+data[current].name+'」'
+ $('count').textContent=String(current+1).padStart(2,'0')+' / 05'
+ $('story').textContent=data[current].story
+ $('movie').href=$('rescue').href='assets/Wallpapers/'+data[current].id+'.mp4'
+ $('rate').textContent=rate+'×'
+ vid.loop=!cycle
+ for(const [i,b] of [...cards.children].entries())b.setAttribute('aria-pressed',String(i===current))
+ $('play').setAttribute('aria-label',paused?'继续预览':'暂停预览')
+ $('play').querySelector('use').setAttribute('href',paused?'#start':'#pause')
+}
+function resume(){
+ const stamp=seq
+ if(paused){vid.pause();update();return}
+ vid.play().catch(e=>{if(stamp===seq&&e.name!=='AbortError'){paused=true;update()}})
+}
+function load(i) {
+ current=(i+data.length)%data.length
+ const stamp=++seq
+ const selected=data[current]
+ outer.classList.remove('error')
+ cover.src=selected.poster;cover.style.opacity=1
+ vid.poster=selected.poster
+ vid.muted=true
+ vid.autoplay=!paused
+ vid.src='assets/Wallpapers/'+selected.id+'.mp4'
+ vid.playbackRate=rate
+ vid.onloadeddata=()=>{ if(seq===stamp){vid.playbackRate=rate;cover.style.opacity=0;showPosition()} }
+ vid.onerror=()=>{if(seq===stamp){outer.classList.add('error');paused=true;update()}}
+ update();resume()
+}
+for(const [i,item] of data.entries()){
+ const button=document.createElement('button')
+ button.className='row';button.type='button';button.title='固定播放'+item.name
+ button.innerHTML='<img alt=""><span><span class="title"></span><span class="subtitle"></span></span><span class="active"><svg><use href="#chosen"/></svg></span>'
+ button.querySelector('img').src=item.poster
+ button.querySelector('.title').textContent=item.name
+ button.querySelector('.subtitle').textContent=item.sub
+ button.addEventListener('click',()=>{cycle=false;if(current!==i)load(i);else update()})
+ cards.append(button)
+}
+togg.onclick=()=>{cycle=!cycle;update()}
+$('play').onclick=()=>{paused=!paused;resume();update()}
+$('prev').onclick=()=>load(current-1)
+$('next').onclick=()=>load(current+1)
+$('rate').onclick=()=>{rate=rate===1?.5:1;vid.playbackRate=rate;update()}
+$('seek').oninput=e=>{vid.currentTime=Number(e.target.value);showPosition()}
+vid.ontimeupdate=showPosition
+vid.onended=()=>{if(cycle)load(current+1)}
+vid.onclick=()=>$('play').click()
+$('fullview').onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen()}else if(outer.requestFullscreen){await outer.requestFullscreen()}else if(vid.webkitEnterFullscreen){vid.webkitEnterFullscreen()}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight')$('next').click()
+ if(e.key==='ArrowLeft')$('prev').click()
+ if(e.code==='Space'&&!['BUTTON','SUMMARY','A'].includes(e.target.tagName)){e.preventDefault();$('play').click()}
+})
+load(0)
+</script>
+</body>
+</html>

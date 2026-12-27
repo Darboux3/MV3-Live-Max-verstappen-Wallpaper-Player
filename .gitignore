@@ -1,0 +1,16 @@
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+build/
+dist/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.xcuserstate
+*.pdb
+*.tmp

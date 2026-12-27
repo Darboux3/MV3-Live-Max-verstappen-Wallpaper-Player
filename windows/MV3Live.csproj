@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>MV3Live</RootNamespace>
+    <AssemblyName>MV3 Live</AssemblyName>
+    <Title>MV3 Live</Title>
+    <Product>MV3 Live</Product>
+    <Description>MV3 Live · 动态桌面壁纸播放器</Description>
+    <Company>Darboux3</Company>
+    <Version>2.1.0</Version>
+    <ApplicationIcon>../assets/MV3.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Scene Include="day;night;suzuka;studio;rb22" />
+    <Content Include="@(Scene->'../assets/Wallpapers/%(Identity).mp4')" Link="Wallpapers/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="@(Scene->'../assets/Covers/%(Identity).jpg')" Link="Covers/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="README.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="Package" DependsOnTargets="Build">
+    <PropertyGroup>
+      <PackageRoot>$(IntermediateOutputPath)Portable</PackageRoot>
+      <PackageFile>$(MSBuildProjectDirectory)/../dist/MV3-Live-Windows-x64.zip</PackageFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <FilesToShip Include="$(TargetPath);$(TargetPath).config;$(TargetDir)README.txt" />
+      <FilesToShip Include="@(Scene->'$(TargetDir)Wallpapers/%(Identity).mp4')" Subdir="Wallpapers/" />
+      <FilesToShip Include="@(Scene->'$(TargetDir)Covers/%(Identity).jpg')" Subdir="Covers/" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackageRoot)" />
+    <MakeDir Directories="$(MSBuildProjectDirectory)/../dist" />
+    <Copy SourceFiles="@(FilesToShip)" DestinationFiles="@(FilesToShip->'$(PackageRoot)/MV3 Live/%(Subdir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(PackageRoot)" DestinationFile="$(PackageFile)" Overwrite="true" />
+  </Target>
+</Project>
